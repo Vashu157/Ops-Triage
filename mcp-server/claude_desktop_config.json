@@ -1,0 +1,17 @@
+{
+  "_comment": "Claude Desktop MCP configuration for the Ops Triage Ticketing Server.",
+  "_usage": "Merge the 'mcpServers' block into your Claude Desktop config file:",
+  "_config_path_mac": "~/Library/Application Support/Claude/claude_desktop_config.json",
+  "_config_path_win": "%APPDATA%\\Claude\\claude_desktop_config.json",
+
+  "mcpServers": {
+    "ops-triage-ticketing": {
+      "command": "python",
+      "args": ["mcp-server/server.py"],
+      "cwd": "C:\\Users\\vashu\\OneDrive\\Desktop\\RAG_project",
+      "env": {
+        "DATABASE_PATH": "C:\\Users\\vashu\\OneDrive\\Desktop\\RAG_project\\ops_triage.db"
+      }
+    }
+  }
+}
