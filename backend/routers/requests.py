@@ -72,25 +72,23 @@ def ingest_request(
 
     logger.info("Ingested request id=%d source=%s", db_request.id, payload.source)
 
-    # 3. TODO (Phase 4): Invoke LangGraph agent loop here
-    # from agents.graph import run_triage
-    # result = await run_triage(db_request.id, payload.raw_input, db)
+    # 3. Invoke LangGraph multi-agent loop
+    from agents.graph import run_triage_flow
+    result = run_triage_flow(
+        raw_input=payload.raw_input,
+        request_id=db_request.id,
+        source=payload.source,
+        db=db,
+    )
 
-    # 4. Stub response for Phase 1
     return TriageResponse(
         request_id=db_request.id,
-        category="pending",
-        confidence=0.0,
-        escalated=False,
-        ticket_id=None,
-        final_response="Request received. Agent processing will begin once Phase 4 is wired up.",
-        audit_trail=[
-            {
-                "agent": "system",
-                "event": "REQUEST_INGESTED",
-                "timestamp": datetime.utcnow().isoformat(),
-            }
-        ],
+        category=result.get("category", "unknown"),
+        confidence=result.get("confidence", 0.0),
+        escalated=result.get("escalated", False),
+        ticket_id=result.get("ticket_id"),
+        final_response=result.get("final_response", ""),
+        audit_trail=result.get("audit_trail", []),
     )
 
 
