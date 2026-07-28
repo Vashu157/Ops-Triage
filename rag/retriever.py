@@ -75,6 +75,27 @@ class RetrievalResult:
 # Retriever class
 # ---------------------------------------------------------------------------
 
+from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
+from sentence_transformers import SentenceTransformer
+
+
+class LocalSentenceTransformerEF(EmbeddingFunction):
+    """Embedding function using local cached weights."""
+
+    def __init__(self, model_name: str = EMBED_MODEL):
+        try:
+            self.model = SentenceTransformer(model_name, local_files_only=True)
+        except Exception:
+            self.model = SentenceTransformer(model_name)
+
+    def name(self) -> str:
+        return "sentence_transformer"
+
+    def __call__(self, input: Documents) -> Embeddings:
+        embeddings = self.model.encode(list(input), convert_to_numpy=True)
+        return embeddings.tolist()
+
+
 class RAGRetriever:
     """
     Retrieves relevant chunks from the ChromaDB vector store.
@@ -92,7 +113,7 @@ class RAGRetriever:
     def _ensure_loaded(self):
         if self._collection is not None:
             return
-        self._ef = SentenceTransformerEmbeddingFunction(model_name=EMBED_MODEL)
+        self._ef = LocalSentenceTransformerEF(model_name=EMBED_MODEL)
         self._client = chromadb.PersistentClient(path=str(CHROMA_DIR))
         try:
             self._collection = self._client.get_collection(

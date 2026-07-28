@@ -97,6 +97,27 @@ def load_documents(kb_dir: Path) -> list[dict[str, Any]]:
     return docs
 
 
+from chromadb.api.types import Documents, EmbeddingFunction, Embeddings
+from sentence_transformers import SentenceTransformer
+
+
+class LocalSentenceTransformerEF(EmbeddingFunction):
+    """Embedding function that uses local cached weights to avoid network timeouts."""
+
+    def __init__(self, model_name: str = EMBED_MODEL):
+        try:
+            self.model = SentenceTransformer(model_name, local_files_only=True)
+        except Exception:
+            self.model = SentenceTransformer(model_name)
+
+    def name(self) -> str:
+        return "sentence_transformer"
+
+    def __call__(self, input: Documents) -> Embeddings:
+        embeddings = self.model.encode(list(input), convert_to_numpy=True)
+        return embeddings.tolist()
+
+
 def ingest(reset: bool = False) -> None:
     """Run the full ingestion pipeline."""
     print(f"[*] Knowledge base: {KB_DIR}")
@@ -111,7 +132,7 @@ def ingest(reset: bool = False) -> None:
 
     # 2. Init ChromaDB
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-    ef = SentenceTransformerEmbeddingFunction(model_name=EMBED_MODEL)
+    ef = LocalSentenceTransformerEF(model_name=EMBED_MODEL)
 
     if reset:
         try:
@@ -151,7 +172,7 @@ def ingest(reset: bool = False) -> None:
             all_texts.append(chunk)
             all_metas.append(meta)
 
-        print(f"   [+] {doc['path'].name} → {len(chunks)} chunks")
+        print(f"   [+] {doc['path'].name} -> {len(chunks)} chunks")
 
     if not all_ids:
         print("[OK] No new documents to index.")
