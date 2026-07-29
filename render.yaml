@@ -1,0 +1,41 @@
+# render.yaml — Render Deployment Blueprint for Ops Triage Copilot
+# Deploy backend + frontend simultaneously on Render's free tier.
+
+services:
+  # ── Backend: FastAPI Web Service ──────────────────────────────────────────
+  - type: web
+    name: ops-triage-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python -m rag.ingest"
+    startCommand: "uvicorn backend.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:///./ops_triage.db
+      - key: CHROMA_PERSIST_DIR
+        value: ./chroma_db
+      - key: KNOWLEDGE_BASE_DIR
+        value: ./knowledge_base
+      - key: RAG_TOP_K
+        value: "5"
+      - key: ESCALATION_CONFIDENCE_THRESHOLD
+        value: "0.65"
+      - key: GROQ_API_KEY
+        sync: false   # Fill in Render Dashboard -> Environment
+
+  # ── Frontend: React Static Site ───────────────────────────────────────────
+  - type: web
+    name: ops-triage-dashboard
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: "cd frontend && npm install && npm run build"
+    staticPublishPath: "./frontend/dist"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
