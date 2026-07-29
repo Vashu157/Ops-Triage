@@ -43,10 +43,18 @@ def run_supervisor_agent(state: dict, db: Optional[Session] = None) -> dict[str,
         )
     else:
         sources_str = (", ".join(sources)) if sources else "internal policies"
+        answer_block = ""
+        if rag_summary and "No relevant" not in rag_summary and "[RAG context" not in rag_summary:
+            answer_block = f"\n\n💡 Answer:\n{rag_summary}"
+        elif rag_summary and "[RAG context" in rag_summary:
+            # Clean preview of context if LLM synthesis was skipped
+            clean_ctx = rag_summary.split("\n\n")[-1][:200]
+            answer_block = f"\n\n💡 Policy Note: {clean_ctx}..."
+
         final_response = (
-            f"Request #{request_id} processed successfully as [{category.upper()}]. "
-            f"Ticket #{ticket_id} created and assigned. "
-            f"Relevant documentation cited: {sources_str}."
+            f"Request #{request_id} processed as [{category.upper()}]. "
+            f"Ticket #{ticket_id} created for {category}-team.{answer_block} "
+            f"(Cited: {sources_str})"
         )
 
     # Database persistence (if request_id exists in DB)
