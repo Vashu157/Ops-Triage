@@ -46,9 +46,6 @@ def ok(label: str, condition: bool):
         raise AssertionError(f"Test failed: {label}")
 
 
-# ---------------------------------------------------------------------------
-# Test 1 — create_ticket
-# ---------------------------------------------------------------------------
 separator("Test 1: create_ticket")
 
 t = create_ticket(
@@ -68,9 +65,6 @@ print(f"  Created ticket_id={t['id']}")
 ticket_id = t["id"]
 
 
-# ---------------------------------------------------------------------------
-# Test 2 — get_ticket
-# ---------------------------------------------------------------------------
 separator("Test 2: get_ticket")
 
 fetched = get_ticket(ticket_id)
@@ -81,10 +75,6 @@ ok("Title matches", "Double charge" in fetched["title"])
 missing = get_ticket(999999)
 ok("Missing ticket returns None", missing is None)
 
-
-# ---------------------------------------------------------------------------
-# Test 3 — update_ticket (status change + note)
-# ---------------------------------------------------------------------------
 separator("Test 3: update_ticket")
 
 updated = update_ticket(
@@ -99,10 +89,6 @@ ok("Note appended to description", "Confirmed duplicate" in updated["description
 updated2 = update_ticket(ticket_id=ticket_id, priority="critical")
 ok("Priority updated", updated2["priority"] == "critical")
 
-
-# ---------------------------------------------------------------------------
-# Test 4 — close_ticket
-# ---------------------------------------------------------------------------
 separator("Test 4: close_ticket")
 
 closed = close_ticket(
@@ -113,9 +99,6 @@ ok("Status is 'closed'", closed["status"] == "closed")
 ok("Resolution recorded", "Stripe refund" in closed["resolution"])
 
 
-# ---------------------------------------------------------------------------
-# Test 5 — list_tickets (create extras for filter tests)
-# ---------------------------------------------------------------------------
 separator("Test 5: list_tickets")
 
 t2 = create_ticket("API returning 503 errors", "Enterprise client reports all API calls failing.", category="technical", priority="critical")
@@ -158,9 +141,6 @@ results3 = search_tickets("zzzzzznomatch")
 ok("Search returns empty for no match", len(results3) == 0)
 
 
-# ---------------------------------------------------------------------------
-# Test 7 — get_stats
-# ---------------------------------------------------------------------------
 separator("Test 7: get_ticket_stats")
 
 stats = get_stats()
@@ -173,9 +153,6 @@ ok("Ops = 1", stats["ops_count"] == 1)
 ok("Critical = 2", stats["critical_count"] == 2)
 
 
-# ---------------------------------------------------------------------------
-# Error handling
-# ---------------------------------------------------------------------------
 separator("Test 8: Error handling")
 
 try:

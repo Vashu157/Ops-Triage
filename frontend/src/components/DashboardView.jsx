@@ -66,19 +66,7 @@ export default function DashboardView({ requests = [], tickets = [], onNavigate 
           </div>
         </div>
 
-        {/* Card 3: Avg Resolution Time */}
-        <div className="saas-card" style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
-            <span style={{ fontSize: '0.8125rem', fontWeight: 500 }}>Avg Resolution Time</span>
-            <Clock size={16} color="var(--warning)" />
-          </div>
-          <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: '8px' }}>
-            1.2s
-          </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-            LangGraph multi-agent loop speed
-          </div>
-        </div>
+
 
         {/* Card 4: AI Auto-Triage Rate */}
         <div className="saas-card" style={{ padding: '16px 20px' }}>

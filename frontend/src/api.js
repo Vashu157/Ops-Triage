@@ -1,6 +1,6 @@
 // frontend/src/api.js — API client for Ops Triage Copilot FastAPI backend
 
-const API_BASE = 'http://localhost:8000/api';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
 
 export async function fetchRequests(params = {}) {
   const query = new URLSearchParams(params).toString();
@@ -39,7 +39,8 @@ export async function ingestRequest(rawInput, source = 'manual') {
 }
 
 export async function fetchHealth() {
-  const res = await fetch('http://localhost:8000/health');
+  const baseUrl = import.meta.env.VITE_API_BASE_URL ? import.meta.env.VITE_API_BASE_URL.replace('/api', '') : 'http://localhost:8000';
+  const res = await fetch(`${baseUrl}/health`);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }

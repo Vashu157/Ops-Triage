@@ -21,13 +21,12 @@ from typing import Any, Optional
 # DB path — defaults to ops_triage.db in project root
 # ---------------------------------------------------------------------------
 _DEFAULT_DB = Path(__file__).parent.parent / "ops_triage.db"
-DB_PATH = os.getenv("DATABASE_PATH", str(_DEFAULT_DB))
+DB_PATH = os.getenv("DATABASE_URL") or os.getenv("DATABASE_PATH", str(_DEFAULT_DB))
 
 # Shared connection used only when DB_PATH == ":memory:" so that all callers
 # see the same in-memory database (each sqlite3.connect(":memory:") creates
 # a brand-new, empty database otherwise).
 _MEMORY_CONN: sqlite3.Connection | None = None
-
 
 def _get_memory_conn() -> sqlite3.Connection:
     global _MEMORY_CONN
@@ -36,14 +35,51 @@ def _get_memory_conn() -> sqlite3.Connection:
         _MEMORY_CONN.row_factory = sqlite3.Row
     return _MEMORY_CONN
 
+class PostgresCursorWrapper:
+    """Wrapper to make psycopg2 DictCursor behave a bit like sqlite3 cursor for these specific queries."""
+    def __init__(self, cursor):
+        self.cursor = cursor
+        
+    def execute(self, query, params=None):
+        if params is not None:
+            query = query.replace('?', '%s')
+        self.cursor.execute(query, params)
+        return self
+
+    def fetchone(self):
+        return self.cursor.fetchone()
+
+    def fetchall(self):
+        return self.cursor.fetchall()
+
+    @property
+    def lastrowid(self):
+        # We need to use RETURNING id in INSERT for Postgres instead of lastrowid,
+        # but since we can't easily change the insert query structure generically,
+        # we will handle lastrowid differently. Wait, actually, let's just make the INSERT query use RETURNING id.
+        return None
+
 
 @contextmanager
 def _get_conn():
-    """Yield a SQLite connection with row_factory set."""
-    import ticketing_db as _self  # read DB_PATH at call time so tests can patch it
+    """Yield a connection/cursor wrapper."""
+    import ticketing_db as _self
     path = _self.DB_PATH
 
-    if path == ":memory:":
+    if path.startswith("postgres"):
+        import psycopg2
+        from psycopg2.extras import DictCursor
+        conn = psycopg2.connect(path)
+        try:
+            with conn.cursor(cursor_factory=DictCursor) as cur:
+                yield PostgresCursorWrapper(cur)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+    elif path == ":memory:":
         conn = _get_memory_conn()
         conn.execute("PRAGMA foreign_keys=ON")
         try:
@@ -52,8 +88,10 @@ def _get_conn():
         except Exception:
             conn.rollback()
             raise
-        # Do NOT close the shared in-memory connection
     else:
+        # SQLite fallback if path is something like sqlite:///...
+        if path.startswith("sqlite:///"):
+            path = path.replace("sqlite:///", "")
         conn = sqlite3.connect(path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL")
@@ -67,9 +105,8 @@ def _get_conn():
         finally:
             conn.close()
 
-
-def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
-    """Convert a sqlite3.Row to a plain dict."""
+def _row_to_dict(row: Any) -> dict[str, Any]:
+    """Convert a sqlite3.Row or psycopg2 DictRow to a plain dict."""
     return dict(row)
 
 
@@ -129,7 +166,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
 def ensure_schema():
     """Create tables if they don't exist (idempotent)."""
     with _get_conn() as conn:
-        conn.executescript(SCHEMA_SQL)
+        if isinstance(conn, PostgresCursorWrapper):
+            # Postgres execute script (just execute the whole string)
+            conn.execute(SCHEMA_SQL.replace("AUTOINCREMENT", "SERIAL").replace("INTEGER PRIMARY KEY SERIAL", "SERIAL PRIMARY KEY"))
+        else:
+            conn.executescript(SCHEMA_SQL)
 
 
 # ---------------------------------------------------------------------------
@@ -151,13 +192,23 @@ def create_ticket(
     """
     now = datetime.utcnow().isoformat()
     with _get_conn() as conn:
-        cur = conn.execute(
-            """INSERT INTO tickets
-               (title, description, category, priority, status, assignee, tags, created_at, updated_at)
-               VALUES (?, ?, ?, ?, 'open', ?, ?, ?, ?)""",
-            (title, description, category, priority, assignee, tags, now, now),
-        )
-        ticket_id = cur.lastrowid
+        if isinstance(conn, PostgresCursorWrapper):
+            cur = conn.execute(
+                """INSERT INTO tickets
+                   (title, description, category, priority, status, assignee, tags, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, 'open', ?, ?, ?, ?) RETURNING id""",
+                (title, description, category, priority, assignee, tags, now, now),
+            )
+            ticket_id = cur.fetchone()[0]
+        else:
+            cur = conn.execute(
+                """INSERT INTO tickets
+                   (title, description, category, priority, status, assignee, tags, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, 'open', ?, ?, ?, ?)""",
+                (title, description, category, priority, assignee, tags, now, now),
+            )
+            ticket_id = cur.lastrowid
+            
         row = conn.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
     return _row_to_dict(row)
 

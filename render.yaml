@@ -15,7 +15,7 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
-        value: sqlite:///./ops_triage.db
+        sync: false   # Fill in Render Dashboard with Neon DB Postgres URL
       - key: CHROMA_PERSIST_DIR
         value: ./chroma_db
       - key: KNOWLEDGE_BASE_DIR
