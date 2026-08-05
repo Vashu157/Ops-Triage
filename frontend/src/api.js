@@ -1,6 +1,12 @@
 // frontend/src/api.js — API client for Ops Triage Copilot FastAPI backend
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+let baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+// Normalize: remove trailing slash, ensure it ends with /api
+baseUrl = baseUrl.trim().replace(/\/$/, '');
+if (!baseUrl.endsWith('/api') && !baseUrl.includes('/api/')) {
+  baseUrl += '/api';
+}
+const API_BASE = baseUrl;
 
 export async function fetchRequests(params = {}) {
   const query = new URLSearchParams(params).toString();
