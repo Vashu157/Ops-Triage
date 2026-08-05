@@ -12,7 +12,7 @@ psycopg2-binary==2.9.9
 
 # Validation — pin pydantic-core explicitly to ensure pre-built wheels are used
 pydantic==2.10.3
-pydantic-core==2.27.2
+pydantic-core==2.27.1
 
 # LLM — Groq + LangChain
 langchain==0.3.9
