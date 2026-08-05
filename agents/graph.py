@@ -36,6 +36,10 @@ import sys
 import os
 from typing import Any, Optional
 
+# Load .env early — must happen before any agent module reads env vars
+from dotenv import load_dotenv
+load_dotenv()
+
 from langgraph.graph import END, StateGraph
 from sqlalchemy.orm import Session
 

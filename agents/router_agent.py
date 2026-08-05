@@ -20,7 +20,7 @@ from typing import Any
 
 from groq import Groq
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+# Read lazily at call time so dotenv values are picked up regardless of import order
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 ROUTER_SYSTEM_PROMPT = """You are a request classification agent for an automated Ops Triage system.
@@ -75,13 +75,17 @@ def _rule_based_classify(text: str) -> dict[str, Any]:
 
 def classify_request(raw_input: str) -> dict[str, Any]:
     """Classify input request using Groq/Llama with rule-based fallback."""
-    if not GROQ_API_KEY:
+    # Read lazily so dotenv is always loaded before we check the key
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+    if not api_key:
         return _rule_based_classify(raw_input)
 
     try:
-        client = Groq(api_key=GROQ_API_KEY)
+        client = Groq(api_key=api_key)
         response = client.chat.completions.create(
-            model=GROQ_MODEL,
+            model=model,
             messages=[
                 {"role": "system", "content": ROUTER_SYSTEM_PROMPT},
                 {"role": "user", "content": f"Request to classify:\n{raw_input}"},

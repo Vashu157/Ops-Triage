@@ -113,7 +113,10 @@ export default function KnowledgeBaseView() {
               <span style={{ fontSize: '0.725rem', color: 'var(--success-text)', fontWeight: 500 }}>
                 ✓ ChromaDB Vector Indexed
               </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '2px', cursor: 'pointer' }}>
+              <span 
+                onClick={() => setSelectedDoc(doc)}
+                style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '2px', cursor: 'pointer' }}
+              >
                 View Doc <ChevronRight size={14} />
               </span>
             </div>
@@ -121,6 +124,29 @@ export default function KnowledgeBaseView() {
           </div>
         ))}
       </div>
+
+      {/* View Doc Modal */}
+      {selectedDoc && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }} onClick={() => setSelectedDoc(null)}>
+          <div className="saas-card" style={{ width: '500px', maxWidth: '90%', padding: '24px', position: 'relative' }} onClick={e => e.stopPropagation()}>
+            <button onClick={() => setSelectedDoc(null)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', fontSize: '1.2rem', cursor: 'pointer', color: 'var(--text-muted)' }}>×</button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <FileText size={18} color="var(--primary)" />
+              <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)' }}>{selectedDoc.title}</h3>
+            </div>
+            <div style={{ marginBottom: '16px' }}>
+              <span className={`saas-badge saas-badge-${selectedDoc.category}`}>{selectedDoc.category}</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginLeft: '12px' }}>File: {selectedDoc.file}</span>
+            </div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: '1.5', backgroundColor: 'var(--bg-subtle)', padding: '16px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+              {selectedDoc.summary}
+            </div>
+            <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end' }}>
+              <button onClick={() => setSelectedDoc(null)} className="saas-button saas-button-secondary">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -21,7 +21,7 @@ export default function RequestList({ requests = [], selectedId, onSelect }) {
   };
 
   return (
-    <div className="glass-panel" style={{ borderRadius: 'var(--radius-lg)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+    <div className="saas-card" style={{ borderRadius: 'var(--radius-lg)', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
       
       {/* Header & Controls */}
       <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)', background: 'var(--bg-secondary)' }}>

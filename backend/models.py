@@ -201,6 +201,7 @@ class TriageState(TypedDict, total=False):
     # RAG output
     retrieved_docs: list[str]   # list of chunk texts
     doc_sources: list[str]      # source filenames / doc IDs
+    rag_summary: str            # the LLM-generated RAG answer block
 
     # Action output
     action_taken: str

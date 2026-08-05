@@ -73,6 +73,9 @@ def ingest_request(
     logger.info("Ingested request id=%d source=%s", db_request.id, payload.source)
 
     # 3. Invoke LangGraph multi-agent loop
+    # Ensure .env is loaded in this worker context (guards against uvicorn import order)
+    from dotenv import load_dotenv
+    load_dotenv(override=False)  # override=False: don't overwrite vars already in environment
     from agents.graph import run_triage_flow
     result = run_triage_flow(
         raw_input=payload.raw_input,

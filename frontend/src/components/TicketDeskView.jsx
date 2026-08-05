@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { Ticket, Search, Filter, Clock, User, CheckCircle2, ChevronRight, X, MessageSquare, AlertCircle } from 'lucide-react';
 
-export default function TicketDeskView({ tickets = [], requests = [] }) {
+export default function TicketDeskView({ tickets = [], requests = [], globalSearch = '' }) {
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
 
+  const effectiveSearch = globalSearch || search;
+
   const filteredTickets = tickets.filter(t => {
-    const matchesSearch = t.title.toLowerCase().includes(search.toLowerCase()) || String(t.id).includes(search);
+    const matchesSearch = t.title.toLowerCase().includes(effectiveSearch.toLowerCase()) || String(t.id).includes(effectiveSearch);
     const matchesStatus = statusFilter === 'all' || t.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || t.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesPriority;

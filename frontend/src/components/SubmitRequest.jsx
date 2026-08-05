@@ -37,7 +37,7 @@ export default function SubmitRequest({ onRequestSubmitted }) {
   };
 
   return (
-    <div className="glass-panel" style={{ borderRadius: 'var(--radius-lg)', padding: '24px', marginBottom: '24px' }}>
+    <div className="saas-card" style={{ borderRadius: 'var(--radius-lg)', padding: '24px', marginBottom: '24px' }}>
       
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -123,7 +123,7 @@ export default function SubmitRequest({ onRequestSubmitted }) {
             disabled={loading || !input.trim()}
             style={{
               padding: '10px 20px',
-              background: 'var(--gradient-brand)',
+              background: 'var(--primary)',
               border: 'none',
               borderRadius: 'var(--radius-md)',
               color: '#ffffff',

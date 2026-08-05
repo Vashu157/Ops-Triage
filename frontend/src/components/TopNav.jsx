@@ -103,9 +103,6 @@ export default function TopNav({ searchQuery, onSearchChange, activeTabLabel = '
           }}>
             AD
           </div>
-          <div style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-primary)' }}>
-            Alex Admin
-          </div>
         </div>
 
       </div>

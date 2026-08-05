@@ -13,7 +13,7 @@ export default function MetricsBar({ requests = [], tickets = [] }) {
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '24px' }}>
       
       {/* Metric 1: Total Requests */}
-      <div className="glass-panel" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
+      <div className="saas-card" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Total Ingested Requests</span>
           <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', background: 'rgba(59, 130, 246, 0.15)', color: 'var(--accent-blue)' }}>
@@ -25,7 +25,7 @@ export default function MetricsBar({ requests = [], tickets = [] }) {
       </div>
 
       {/* Metric 2: Escalation Rate */}
-      <div className="glass-panel" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
+      <div className="saas-card" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Escalation Rate</span>
           <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', background: 'rgba(244, 63, 94, 0.15)', color: 'var(--accent-rose)' }}>
@@ -39,7 +39,7 @@ export default function MetricsBar({ requests = [], tickets = [] }) {
       </div>
 
       {/* Metric 3: Open Tickets */}
-      <div className="glass-panel" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
+      <div className="saas-card" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Active MCP Tickets</span>
           <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', background: 'rgba(139, 92, 246, 0.15)', color: 'var(--accent-purple)' }}>
@@ -52,17 +52,7 @@ export default function MetricsBar({ requests = [], tickets = [] }) {
         </div>
       </div>
 
-      {/* Metric 4: Avg Resolution Time */}
-      <div className="glass-panel" style={{ padding: '18px 20px', borderRadius: 'var(--radius-md)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-          <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500 }}>Avg Agent Trace Speed</span>
-          <div style={{ padding: '8px', borderRadius: 'var(--radius-sm)', background: 'rgba(6, 182, 212, 0.15)', color: 'var(--accent-cyan)' }}>
-            <Clock size={18} />
-          </div>
-        </div>
-        <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--accent-cyan)' }}>1.2s</div>
-        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '4px' }}>LangGraph 5-node pipeline</div>
-      </div>
+
 
     </div>
   );

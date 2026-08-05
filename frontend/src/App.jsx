@@ -93,6 +93,7 @@ export default function App() {
             <TicketDeskView
               tickets={tickets}
               requests={requests}
+              globalSearch={searchQuery}
             />
           )}
 

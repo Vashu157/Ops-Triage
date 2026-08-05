@@ -4,7 +4,7 @@ import { Compass, BookOpen, Wrench, ShieldAlert, CheckCircle2, ChevronRight, Fil
 export default function AgentTrace({ traceData, requestDetail }) {
   if (!traceData) {
     return (
-      <div className="glass-panel" style={{ borderRadius: 'var(--radius-lg)', padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
+      <div className="saas-card" style={{ borderRadius: 'var(--radius-lg)', padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
         Select a request from the inbox to inspect its LangGraph Agent Trace.
       </div>
     );
@@ -36,7 +36,7 @@ export default function AgentTrace({ traceData, requestDetail }) {
   };
 
   return (
-    <div className="glass-panel" style={{ borderRadius: 'var(--radius-lg)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="saas-card" style={{ borderRadius: 'var(--radius-lg)', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
       
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px' }}>
