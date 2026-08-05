@@ -61,15 +61,8 @@ def run_supervisor_agent(state: dict, db: Optional[Session] = None) -> dict[str,
     if request_id and db:
         _persist_to_db(db, request_id, state, final_response)
 
-    audit_trail.append({
-        "agent": "supervisor",
-        "outcome": "escalated" if escalated else "resolved",
-        "final_response_preview": final_response[:120] + "...",
-    })
-
     return {
         "final_response": final_response,
-        "audit_trail": audit_trail,
     }
 
 

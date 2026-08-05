@@ -19,7 +19,7 @@ from rag.retriever import RetrievalResult, retrieve
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+# These are read lazily at call time (not module import) so dotenv can load them first
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 
@@ -101,18 +101,22 @@ def run_rag_agent(
 
 def _synthesize(query: str, context: str) -> str:
     """Call Groq to synthesize a grounded summary from retrieved context."""
-    if not GROQ_API_KEY:
+    # Read key lazily so dotenv values are always picked up regardless of import order
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
+    model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+    if not api_key:
         # Fallback: return raw context without LLM synthesis
         return f"[RAG context — LLM synthesis skipped: no GROQ_API_KEY]\n\n{context[:1000]}"
 
-    client = Groq(api_key=GROQ_API_KEY)
+    client = Groq(api_key=api_key)
     user_message = (
         f"User request:\n{query}\n\n"
         f"Retrieved knowledge base context:\n{context}\n\n"
         f"Provide a concise, action-oriented summary of the relevant policies and steps."
     )
     response = client.chat.completions.create(
-        model=GROQ_MODEL,
+        model=model,
         messages=[
             {"role": "system", "content": RAG_SYSTEM_PROMPT},
             {"role": "user", "content": user_message},

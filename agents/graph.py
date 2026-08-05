@@ -44,10 +44,33 @@ from agents.router_agent import router_node
 from agents.rag_agent import rag_node
 from agents.action_agent import action_node
 from agents.escalation_agent import escalation_node
-from agents.supervisor_agent import run_supervisor_agent, supervisor_node
+from agents.supervisor_agent import run_supervisor_agent
 from backend.models import TriageState
 
 ESCALATION_THRESHOLD = float(os.getenv("ESCALATION_CONFIDENCE_THRESHOLD", "0.65"))
+
+
+def supervisor_node(state: dict) -> dict:
+    """LangGraph supervisor node — single point of DB persistence and audit append."""
+    db = state.get("_db")
+    res = run_supervisor_agent(state, db=db)
+    final_response = res["final_response"]
+
+    # Single audit trail entry for supervisor
+    audit_trail = list(state.get("audit_trail", []))
+    audit_trail.append({
+        "agent": "supervisor",
+        "outcome": "escalated" if state.get("escalated") else "resolved",
+        "final_response_preview": final_response[:120] + "...",
+    })
+
+    out = {
+        **state,
+        "final_response": final_response,
+        "audit_trail": audit_trail,
+    }
+    out.pop("_db", None)
+    return out
 
 
 def should_escalate(state: dict) -> str:
@@ -142,12 +165,13 @@ def run_triage_flow(
         "audit_trail": [],
     }
 
-    # Run the LangGraph state machine
-    final_state = triage_app.invoke(initial_state)
-
-    # Persist via supervisor if DB session passed
+    # Inject DB session so supervisor_node can persist in one pass
     if db and request_id:
-        run_supervisor_agent(final_state, db=db)
+        initial_state["_db"] = db
+
+    # Run the LangGraph state machine (supervisor node handles DB persistence)
+    final_state = triage_app.invoke(initial_state)
+    final_state.pop("_db", None)
 
     return final_state
 

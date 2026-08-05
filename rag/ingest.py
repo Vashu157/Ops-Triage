@@ -130,8 +130,12 @@ def ingest(reset: bool = False) -> None:
         sys.exit(1)
     print(f"[OK] Loaded {len(documents)} documents")
 
-    # 2. Init ChromaDB
-    client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+    # 2. Init ChromaDB (ChromaDB 0.5 compatible)
+    import chromadb.config
+    client = chromadb.PersistentClient(
+        path=str(CHROMA_DIR),
+        settings=chromadb.Settings(anonymized_telemetry=False),
+    )
     ef = LocalSentenceTransformerEF(model_name=EMBED_MODEL)
 
     if reset:
@@ -141,11 +145,21 @@ def ingest(reset: bool = False) -> None:
         except Exception:
             pass
 
-    collection = client.get_or_create_collection(
-        name=COLLECTION_NAME,
-        embedding_function=ef,
-        metadata={"hnsw:space": "cosine"},
-    )
+    # Note: hnsw:space is now set via CollectionConfiguration in ChromaDB 0.5
+    # Passing it in metadata still works but must be done on CREATE only, not get.
+    try:
+        collection = client.get_collection(
+            name=COLLECTION_NAME,
+            embedding_function=ef,
+        )
+        print(f"[OK] Opened existing collection '{COLLECTION_NAME}'")
+    except Exception:
+        collection = client.create_collection(
+            name=COLLECTION_NAME,
+            embedding_function=ef,
+            metadata={"hnsw:space": "cosine"},
+        )
+        print(f"[OK] Created new collection '{COLLECTION_NAME}'")
     existing_count = collection.count()
     print(f"[*] Collection '{COLLECTION_NAME}' has {existing_count} existing chunks")
 

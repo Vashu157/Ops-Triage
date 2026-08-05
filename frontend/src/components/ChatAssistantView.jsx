@@ -115,7 +115,44 @@ export default function ChatAssistantView({ onTicketCreated }) {
                 fontSize: '0.875rem',
                 lineHeight: '1.45',
               }}>
-                {msg.text}
+                {/* Smart message renderer: split header from answer block */}
+                {(() => {
+                  const text = msg.text || '';
+                  const answerMarker = '\n\n💡 Answer:\n';
+                  const policyMarker = '\n\n💡 Policy Note:';
+                  const markerIndex = text.includes(answerMarker)
+                    ? text.indexOf(answerMarker)
+                    : text.includes(policyMarker)
+                    ? text.indexOf(policyMarker)
+                    : -1;
+
+                  if (markerIndex === -1) {
+                    // No answer block — render as plain text preserving newlines
+                    return <span style={{ whiteSpace: 'pre-wrap' }}>{text}</span>;
+                  }
+
+                  const header = text.slice(0, markerIndex);
+                  const answerRaw = text.slice(markerIndex + 2); // skip leading \n\n
+                  return (
+                    <>
+                      <span style={{ whiteSpace: 'pre-wrap' }}>{header}</span>
+                      <div style={{
+                        marginTop: '10px',
+                        padding: '10px 12px',
+                        backgroundColor: 'var(--bg-surface)',
+                        border: '1px solid var(--border-subtle)',
+                        borderLeft: '3px solid var(--primary)',
+                        borderRadius: 'var(--radius-sm)',
+                        fontSize: '0.825rem',
+                        color: 'var(--text-primary)',
+                        whiteSpace: 'pre-wrap',
+                        lineHeight: '1.55',
+                      }}>
+                        {answerRaw}
+                      </div>
+                    </>
+                  );
+                })()}
 
                 {/* Metadata & Citation Bar for Assistant Messages */}
                 {msg.sender === 'assistant' && (msg.confidence !== undefined || msg.sources?.length > 0) && (

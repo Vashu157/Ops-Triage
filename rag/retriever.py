@@ -114,7 +114,11 @@ class RAGRetriever:
         if self._collection is not None:
             return
         self._ef = LocalSentenceTransformerEF(model_name=EMBED_MODEL)
-        self._client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+        import chromadb.config
+        self._client = chromadb.PersistentClient(
+            path=str(CHROMA_DIR),
+            settings=chromadb.Settings(anonymized_telemetry=False),
+        )
         try:
             self._collection = self._client.get_collection(
                 name=COLLECTION_NAME,
