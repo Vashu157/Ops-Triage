@@ -50,22 +50,12 @@ app = FastAPI(
 )
 
 # ---------------------------------------------------------------------------
-# CORS — allow the React dev server (port 5173) in development
+# CORS — open to all origins (API backend, no cookie-based auth)
 # ---------------------------------------------------------------------------
-ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
-default_origins = "http://localhost:5173,http://localhost:3000,http://localhost:8000,http://127.0.0.1:8000"
-if ENVIRONMENT == "production":
-    default_origins = "*"
-
-ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", default_origins).split(",")
-
-parsed_origins = [o.strip() for o in ALLOWED_ORIGINS if o.strip()]
-allow_all = "*" in parsed_origins or not parsed_origins
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"] if allow_all else parsed_origins,
-    allow_credentials=False if allow_all else True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
