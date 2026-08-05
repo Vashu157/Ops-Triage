@@ -26,6 +26,8 @@ services:
         value: "0.65"
       - key: GROQ_API_KEY
         sync: false   # Fill in Render Dashboard -> Environment
+      - key: PYTHON_VERSION
+        value: "3.11.9"
 
   # ── Frontend: React Static Site ───────────────────────────────────────────
   - type: web
