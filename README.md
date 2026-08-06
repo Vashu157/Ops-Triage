@@ -199,8 +199,4 @@ This repository includes a `render.yaml` blueprint:
    - **React Static Site**: `ops-triage-dashboard`
 3. Add your `GROQ_API_KEY` in the Render dashboard environment settings.
 
----
-
-## 📜 License
-
-MIT License
+--
